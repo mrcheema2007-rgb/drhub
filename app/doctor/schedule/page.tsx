@@ -3,12 +3,21 @@ import { SectionHeading } from "@/components/section-heading";
 import { getDoctorDashboardData } from "@/lib/data";
 import { upsertScheduleAction } from "@/app/actions";
 
+
+
+
+type PageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
+
 export default async function DoctorSchedulePage({
   searchParams
-}: {
-  searchParams?: { error?: string };
-}) {
+}: PageProps) {
   const data = await getDoctorDashboardData();
+  const params = await searchParams;
+  const error = params?.error;
 
   return (
     <DashboardShell
@@ -21,9 +30,9 @@ export default async function DoctorSchedulePage({
         title="Maintain availability windows"
         description="Doctor schedules are role-protected and can be updated only by the owning doctor or an admin."
       />
-      {searchParams?.error ? (
+      {error ? (
         <div className="surface border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          {searchParams.error}
+          {error}
         </div>
       ) : null}
       <div className="surface p-6">

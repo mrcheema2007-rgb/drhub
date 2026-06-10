@@ -2,11 +2,18 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { SectionHeading } from "@/components/section-heading";
 import { uploadMedicalReportAction } from "@/app/actions";
 
-export default function PatientUploadReportPage({
+
+type PageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
+export default async function PatientUploadReportPage({
   searchParams
-}: {
-  searchParams?: { error?: string };
-}) {
+}: PageProps) {
+  const params = await searchParams;
+  const error = params?.error;
+
   return (
     <DashboardShell
       title="Patient"
@@ -18,9 +25,9 @@ export default function PatientUploadReportPage({
         title="Add medical reports"
         description="Reports should be stored in the private medical-reports bucket with access controlled by storage policies."
       />
-      {searchParams?.error ? (
+      {error ? (
         <div className="surface border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          {searchParams.error}
+          {error}
         </div>
       ) : null}
       <div className="surface p-6">

@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { Container } from "@/components/container";
 import { SiteHeader } from "@/components/site-header";
-
-export default function LoginPage({
+type PageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
+export default async function LoginPage({
   searchParams
-}: {
-  searchParams?: { error?: string };
-}) {
+}: PageProps) {
+  const params = await searchParams;
+  const error = params?.error;
+
   return (
     <>
       <SiteHeader />
@@ -18,9 +23,9 @@ export default function LoginPage({
             <p className="mt-4 text-slate-600">
               Use your Supabase-authenticated account to access your role-specific dashboard.
             </p>
-            {searchParams?.error ? (
+            {error ? (
               <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                {searchParams.error}
+                {error}
               </p>
             ) : null}
             <form action="/api/auth/login" method="post" className="mt-8 space-y-4">

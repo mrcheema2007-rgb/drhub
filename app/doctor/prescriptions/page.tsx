@@ -3,12 +3,20 @@ import { SectionHeading } from "@/components/section-heading";
 import { getDoctorDashboardData } from "@/lib/data";
 import { createPrescriptionAction } from "@/app/actions";
 
+
+type PageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
+
 export default async function DoctorPrescriptionsPage({
   searchParams
-}: {
-  searchParams?: { error?: string };
-}) {
+}: PageProps) {
   const data = await getDoctorDashboardData();
+  const params = await searchParams;
+
+  const error = params?.error;
 
   return (
     <DashboardShell
@@ -21,9 +29,9 @@ export default async function DoctorPrescriptionsPage({
         title="Write a new prescription"
         description="Prescription records are immutable once created, and a medical history entry is generated automatically."
       />
-      {searchParams?.error ? (
+      {error ? (
         <div className="surface border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          {searchParams.error}
+          {error}
         </div>
       ) : null}
       <div className="surface p-6">

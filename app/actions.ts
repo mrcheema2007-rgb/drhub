@@ -30,10 +30,10 @@ async function actionWrapper(action: (formData: FormData) => Promise<void>, succ
     revalidatePath("/assistant/payments");
     revalidatePath("/admin/users");
     revalidatePath("/admin/analytics");
-    redirect(successPath);
+    redirect(successPath as any);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Something went wrong.";
-    redirect(`${successPath}?error=${encodeURIComponent(message)}`);
+    redirect(`${successPath}?error=${encodeURIComponent(message)}` as any);
   }
 }
 

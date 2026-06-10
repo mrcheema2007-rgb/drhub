@@ -2,11 +2,18 @@ import Link from "next/link";
 import { Container } from "@/components/container";
 import { SiteHeader } from "@/components/site-header";
 
-export default function RegisterPage({
+
+type PageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
+export default async function RegisterPage({
   searchParams
-}: {
-  searchParams?: { error?: string };
-}) {
+}: PageProps) {
+  const params = await searchParams;
+  const error = params?.error;
+
   return (
     <>
       <SiteHeader />
@@ -18,9 +25,9 @@ export default function RegisterPage({
             <p className="mt-4 text-slate-600">
               New accounts start as patients. Admins can promote approved staff members later.
             </p>
-            {searchParams?.error ? (
+            {error ? (
               <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                {searchParams.error}
+                {error}
               </p>
             ) : null}
             <form action="/api/auth/register" method="post" className="mt-8 space-y-4">

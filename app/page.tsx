@@ -102,7 +102,7 @@ export default function HomePage() {
             />
             <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
               {roles.map((role) => (
-                <Link key={role.title} href={role.href} className="surface p-6 transition hover:-translate-y-1">
+                <Link key={role.title} href={role.href as any} className="surface p-6 transition hover:-translate-y-1">
                   <h3 className="text-xl font-semibold text-slate-950">{role.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{role.description}</p>
                 </Link>

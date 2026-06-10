@@ -4,14 +4,21 @@ import { SiteHeader } from "@/components/site-header";
 import { searchDoctors } from "@/lib/data";
 import { formatTime } from "@/lib/utils";
 
+
+type PageProps = {
+  searchParams: Promise<{
+    disease?: string;
+    type?: string;
+  }>;
+};
 export default async function DoctorsPage({
   searchParams
-}: {
-  searchParams?: { disease?: string; type?: string };
-}) {
+}: PageProps) {
+  const params = await searchParams;
+
   const doctors = await searchDoctors({
-    disease: searchParams?.disease ?? "",
-    type: searchParams?.type ?? "allopathic"
+    disease: params?.disease ?? "",
+    type: params?.type ?? "allopathic",
   });
 
   return (
@@ -22,8 +29,8 @@ export default async function DoctorsPage({
           <div className="label">Find care</div>
           <h1 className="hero-title mt-3 text-5xl">Search doctors by disease and treatment type</h1>
           <form className="mt-8 grid gap-4 md:grid-cols-[1fr_220px_auto]">
-            <input className="input" name="disease" defaultValue={searchParams?.disease ?? ""} placeholder="fever, allergy, diabetes..." />
-            <select className="input" name="type" defaultValue={searchParams?.type ?? "allopathic"}>
+            <input className="input" name="disease" defaultValue={params?.disease ?? ""} placeholder="fever, allergy, diabetes..." />
+            <select className="input" name="type" defaultValue={params?.type ?? "allopathic"}>
               <option value="allopathic">Allopathic</option>
               <option value="homeopathic">Homeopathic</option>
               <option value="herbal">Herbal</option>

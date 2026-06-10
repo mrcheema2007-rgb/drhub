@@ -3,10 +3,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentUserContext } from "@/lib/auth";
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: { patientId: string } }
+  request: Request,
+  { params }: { params: Promise<{ patientId: string }> }
 ) {
-  const { patientId } = params;
+  const { patientId } = await params;
   const client = createSupabaseServerClient();
   const context = await getCurrentUserContext(client);
   if (!context) {

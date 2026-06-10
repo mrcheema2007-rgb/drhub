@@ -3,12 +3,16 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { SectionHeading } from "@/components/section-heading";
 import { getPatientDashboardData } from "@/lib/data";
 import { bookAppointmentAction } from "@/app/actions";
-
+type PageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
 export default async function PatientAppointmentsPage({
   searchParams
-}: {
-  searchParams?: { error?: string };
-}) {
+}: PageProps) {
+  const params = await searchParams;
+  const error = params?.error;  
   const data = await getPatientDashboardData();
 
   return (
@@ -22,9 +26,9 @@ export default async function PatientAppointmentsPage({
         title="Schedule care and manage visit status"
         description="Appointments are created in pending state and confirmed after assistant payment verification."
       />
-      {searchParams?.error ? (
+      {error ? (
         <div className="surface border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          {searchParams.error}
+          {error}
         </div>
       ) : null}
       <div className="surface p-6">

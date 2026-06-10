@@ -3,11 +3,17 @@ import { SectionHeading } from "@/components/section-heading";
 import { getAdminUsers } from "@/lib/data";
 import { updateRoleAction } from "@/app/actions";
 
+// export default async function AdminUsersPage({
+type PageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
+
 export default async function AdminUsersPage({
-  searchParams
-}: {
-  searchParams?: { error?: string };
-}) {
+  searchParams,
+}: PageProps) {
+  const params = await searchParams;
   const users = await getAdminUsers();
 
   return (
@@ -21,9 +27,10 @@ export default async function AdminUsersPage({
         title="Approve and assign staff roles"
         description="Only admins and super admins can make role changes."
       />
-      {searchParams?.error ? (
+
+      {params?.error ? (
         <div className="surface border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          {searchParams.error}
+          {params.error}
         </div>
       ) : null}
       <div className="surface p-6">

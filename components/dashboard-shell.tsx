@@ -41,7 +41,7 @@ export function DashboardShell({
             {dashboardNav.map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={item.href as any}
                 className={cn(
                   "rounded-2xl px-3 py-2 transition hover:bg-slate-100",
                   active === item.href && "bg-emerald-50 text-emerald-900"
