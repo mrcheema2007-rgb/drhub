@@ -111,6 +111,20 @@ export default async function AssistantPaymentsPage({
               <div className="mt-1 text-slate-600">
                 Verified: {String(payment.verified)}
               </div>
+              <div className="mt-1 text-slate-600">
+                {(() => {
+                  const appointment = Array.isArray(payment.appointments)
+                    ? payment.appointments[0]
+                    : payment.appointments;
+                  return <>Appointment: {appointment?.date ?? "N/A"} {appointment?.time ?? ""}</>;
+                })()}
+              </div>
+              <div className="mt-1 text-slate-600">
+                {(() => {
+                  const patient = Array.isArray(payment.patients) ? payment.patients[0] : payment.patients;
+                  return <>Patient: {patient?.name ?? "Unknown"}</>;
+                })()}
+              </div>
 
               <form action={verifyPaymentAction} className="mt-4 flex flex-wrap items-center gap-3">
                 <input type="hidden" name="paymentId" value={payment.id} />
@@ -126,6 +140,9 @@ export default async function AssistantPaymentsPage({
               </form>
             </div>
           ))}
+          {!data?.payments.length ? (
+            <div className="text-sm text-slate-600">No pending payments to verify.</div>
+          ) : null}
         </div>
       </div>
     </DashboardShell>

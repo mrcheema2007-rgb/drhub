@@ -22,12 +22,8 @@ export async function getCurrentUserContext(client: SupabaseClient) {
     .eq("id", user.id)
     .single();
 
-  if (!profile) {
-    return {
-      id: user.id,
-      email: user.email ?? "",
-      role: "patient"
-    } satisfies UserContext;
+  if (!profile || typeof profile.role !== "string") {
+    return null;
   }
 
   return profile as UserContext;

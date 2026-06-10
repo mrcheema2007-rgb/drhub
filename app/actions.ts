@@ -49,7 +49,7 @@ export async function uploadMedicalReportAction(formData: FormData) {
 
 export async function uploadPaymentAction(formData: FormData) {
   "use server";
-  await actionWrapper(uploadPaymentScreenshot, "/assistant/payments", formData);
+  await actionWrapper(uploadPaymentScreenshot, "/patient/appointments", formData);
 }
 
 export async function verifyPaymentAction(formData: FormData) {

@@ -2,8 +2,6 @@ import Link from "next/link";
 import { Container } from "@/components/container";
 import { SiteHeader } from "@/components/site-header";
 import { searchDoctors } from "@/lib/data";
-import { formatTime } from "@/lib/utils";
-
 
 type PageProps = {
   searchParams: Promise<{
@@ -18,7 +16,7 @@ export default async function DoctorsPage({
 
   const doctors = await searchDoctors({
     disease: params?.disease ?? "",
-    type: params?.type ?? "allopathic",
+    type: params?.type ?? "all",
   });
 
   return (
@@ -30,7 +28,8 @@ export default async function DoctorsPage({
           <h1 className="hero-title mt-3 text-5xl">Search doctors by disease and treatment type</h1>
           <form className="mt-8 grid gap-4 md:grid-cols-[1fr_220px_auto]">
             <input className="input" name="disease" defaultValue={params?.disease ?? ""} placeholder="fever, allergy, diabetes..." />
-            <select className="input" name="type" defaultValue={params?.type ?? "allopathic"}>
+            <select className="input" name="type" defaultValue={params?.type ?? "all"}>
+              <option value="all">All treatment types</option>
               <option value="allopathic">Allopathic</option>
               <option value="homeopathic">Homeopathic</option>
               <option value="herbal">Herbal</option>
@@ -45,7 +44,7 @@ export default async function DoctorsPage({
           {doctors.map((doctor: any) => (
             <article key={doctor.id} className="surface p-6">
               <div className="flex items-start justify-between gap-4">
-              <div>
+                <div>
                   <div className="label">{doctor.specialization}</div>
                   <h2 className="mt-2 text-2xl font-semibold text-slate-950">
                     Doctor {String(doctor.id).slice(0, 8)}
@@ -60,14 +59,23 @@ export default async function DoctorsPage({
               </p>
               <div className="mt-4 grid gap-2 text-sm text-slate-700">
                 <div>Experience: {doctor.experience} years</div>
-                <div>Clinic: {doctor.clinics?.name ?? "Clinic pending"}</div>
-                <div>Location: {doctor.clinics?.location ?? "N/A"}</div>
+                {(() => {
+                  const clinic = Array.isArray(doctor.clinics) ? doctor.clinics[0] : doctor.clinics;
+                  return (
+                    <>
+                      <div>Clinic: {clinic?.name ?? "Clinic pending"}</div>
+                      <div>Location: {clinic?.location ?? "N/A"}</div>
+                    </>
+                  );
+                })()}
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/patient/appointments" className="button-primary">
+                <Link href={`/patient/appointments?doctorId=${doctor.id}`} className="button-primary">
                   Book appointment
                 </Link>
-                <span className="surface-muted px-4 py-3 text-sm">Available from: {formatTime("09:00:00")}</span>
+                <span className="surface-muted px-4 py-3 text-sm">
+                  Tags: {(doctor.disease_tags ?? []).join(", ") || "No tags yet"}
+                </span>
               </div>
             </article>
           ))}

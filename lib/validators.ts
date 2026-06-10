@@ -1,11 +1,15 @@
 import { z } from "zod";
-import { SPECIALIZATIONS } from "@/lib/constants";
+import { SPECIALIZATION_FILTERS } from "@/lib/constants";
 import { ROLES } from "@/lib/roles";
 
 export const emailSchema = z.string().trim().email();
 
 export const authSchema = z.object({
   email: emailSchema,
+  password: z.string().min(8, "Password must be at least 8 characters")
+});
+
+export const passwordResetSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters")
 });
 
@@ -16,7 +20,7 @@ export const registerSchema = authSchema.extend({
 
 export const doctorSearchSchema = z.object({
   disease: z.string().trim().max(120).optional().default(""),
-  type: z.enum(SPECIALIZATIONS).optional().default("allopathic")
+  type: z.enum(SPECIALIZATION_FILTERS).optional().default("all")
 });
 
 export const appointmentSchema = z.object({
@@ -28,9 +32,7 @@ export const appointmentSchema = z.object({
 
 export const paymentUploadSchema = z.object({
   appointmentId: z.string().uuid(),
-  amount: z.coerce.number().positive(),
-  fileName: z.string().min(1),
-  contentType: z.string().min(1)
+  amount: z.coerce.number().positive()
 });
 
 export const paymentVerifySchema = z.object({

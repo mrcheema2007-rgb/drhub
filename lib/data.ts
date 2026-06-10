@@ -18,7 +18,7 @@ export async function searchDoctors(input: unknown) {
     query = query.overlaps("disease_tags", [filters.disease]);
   }
 
-  if (filters.type) {
+  if (filters.type !== "all") {
     query = query.eq("specialization", filters.type);
   }
 
@@ -38,26 +38,41 @@ export async function getPatientDashboardData() {
     return null;
   }
 
+  const admin = createSupabaseAdminClient();
+  const { data: patient } = await admin
+    .from("patients")
+    .select("id,name")
+    .eq("user_id", context.id)
+    .maybeSingle();
+
+  if (!patient) {
+    return null;
+  }
+
   const [appointments, history, prescriptions] = await Promise.all([
     supabase
       .from("appointments")
-      .select("id,date,time,status,payment_status,doctors(id,specialization)")
+      .select("id,date,time,status,payment_status,notes,doctor_id,doctors(id,specialization,clinics(id,name,location,address))")
+      .eq("patient_id", patient.id)
       .order("created_at", { ascending: false })
       .limit(8),
     supabase
       .from("medical_history")
-      .select("id,notes,attachments_url,created_at,doctors(id)")
+      .select("id,notes,attachments_url,created_at,doctor_id,doctors(id,specialization)")
+      .eq("patient_id", patient.id)
       .order("created_at", { ascending: false })
       .limit(8),
     supabase
       .from("prescriptions")
-      .select("id,content,created_at,doctors(id)")
+      .select("id,content,pdf_url,created_at,doctor_id,doctors(id,specialization)")
+      .eq("patient_id", patient.id)
       .order("created_at", { ascending: false })
       .limit(8)
   ]);
 
   return {
     context,
+    patient,
     appointments: appointments.data ?? [],
     history: history.data ?? [],
     prescriptions: prescriptions.data ?? []
@@ -72,20 +87,34 @@ export async function getDoctorDashboardData() {
     return null;
   }
 
+  const admin = createSupabaseAdminClient();
+  const { data: doctor } = await admin
+    .from("doctors")
+    .select("id,user_id,specialization,disease_tags,experience,rating,clinic_id,clinics(id,name,location,address)")
+    .eq("user_id", context.id)
+    .maybeSingle();
+
+  if (!doctor) {
+    return null;
+  }
+
   const [appointments, schedule] = await Promise.all([
     supabase
       .from("appointments")
-      .select("id,date,time,status,payment_status,patients(id,name)")
+      .select("id,date,time,status,payment_status,notes,patients(id,name),payments(id,verified)")
+      .eq("doctor_id", doctor.id)
       .order("created_at", { ascending: false })
       .limit(12),
     supabase
       .from("doctor_schedules")
       .select("id,day_of_week,start_time,end_time,is_available")
+      .eq("doctor_id", doctor.id)
       .order("day_of_week", { ascending: true })
   ]);
 
   return {
     context,
+    doctor,
     appointments: appointments.data ?? [],
     schedule: schedule.data ?? []
   };
@@ -99,21 +128,35 @@ export async function getAssistantDashboardData() {
     return null;
   }
 
+  const admin = createSupabaseAdminClient();
+  const { data: assistant } = await admin
+    .from("assistants")
+    .select("id,user_id,clinic_id,assigned_doctor_id,clinics(id,name,location,address),doctors(id,specialization)")
+    .eq("user_id", context.id)
+    .maybeSingle();
+
+  if (!assistant) {
+    return null;
+  }
+
   const [payments, appointments] = await Promise.all([
     supabase
       .from("payments")
-      .select("id,amount,verified,created_at,verified_by,appointments(id,date,time,status),patients(id,name)")
+      .select("id,amount,verified,created_at,verified_by,appointment_id,appointments(id,date,time,status,doctor_id,patients(id,name),doctors(id,specialization)),patients(id,name)")
+      .eq("appointments.doctor_id", assistant.assigned_doctor_id ?? "")
       .order("created_at", { ascending: false })
       .limit(20),
     supabase
       .from("appointments")
-      .select("id,date,time,status,payment_status,patients(id,name),doctors(id)")
+      .select("id,date,time,status,payment_status,patients(id,name),doctors(id,specialization)")
+      .eq("doctor_id", assistant.assigned_doctor_id ?? "")
       .order("created_at", { ascending: false })
       .limit(20)
   ]);
 
   return {
     context,
+    assistant,
     payments: payments.data ?? [],
     appointments: appointments.data ?? []
   };

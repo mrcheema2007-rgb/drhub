@@ -5,7 +5,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const data = await searchDoctors({
     disease: searchParams.get("disease") ?? "",
-    type: searchParams.get("type") ?? "allopathic"
+    type: searchParams.get("type") ?? "all"
   });
 
   return NextResponse.json({ data });

@@ -51,8 +51,38 @@ export default async function PatientDashboardPage() {
           <div className="mt-4 space-y-3">
             {data?.history.slice(0, 5).map((entry: any) => (
               <div key={entry.id} className="surface-muted p-4 text-sm">
-                <div className="font-semibold text-slate-950">{formatDate(entry.created_at)}</div>
+                {(() => {
+                  const doctor = Array.isArray(entry.doctors) ? entry.doctors[0] : entry.doctors;
+                  return (
+                <div className="font-semibold text-slate-950">
+                  {formatDate(entry.created_at)} | {doctor?.specialization ?? "Record"}
+                </div>
+                  );
+                })()}
                 <p className="mt-2 text-slate-600">{entry.notes}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="surface p-6">
+          <h3 className="text-2xl font-semibold">Recent prescriptions</h3>
+          <div className="mt-4 space-y-3">
+            {data?.prescriptions.slice(0, 5).map((prescription: any) => (
+              <div key={prescription.id} className="surface-muted p-4 text-sm">
+                {(() => {
+                  const doctor = Array.isArray(prescription.doctors)
+                    ? prescription.doctors[0]
+                    : prescription.doctors;
+                  return (
+                <div className="font-semibold text-slate-950">
+                  {formatDate(prescription.created_at)} | {doctor?.specialization ?? "Prescription"}
+                </div>
+                  );
+                })()}
+                <p className="mt-2 text-slate-600">{prescription.content}</p>
+                {prescription.pdf_url ? (
+                  <p className="mt-2 text-xs text-slate-500">PDF: {prescription.pdf_url}</p>
+                ) : null}
               </div>
             ))}
           </div>

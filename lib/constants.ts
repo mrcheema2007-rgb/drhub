@@ -2,10 +2,14 @@ export const PUBLIC_ROUTES = [
   "/",
   "/login",
   "/register",
+  "/forgot-password",
+  "/reset-password",
   "/doctors",
   "/unauthorized",
   "/api/auth/login",
   "/api/auth/register",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
   "/api/doctors",
   "/api/health"
 ];
@@ -25,3 +29,4 @@ export const STORAGE_BUCKETS = {
 } as const;
 
 export const SPECIALIZATIONS = ["allopathic", "homeopathic", "herbal"] as const;
+export const SPECIALIZATION_FILTERS = ["all", ...SPECIALIZATIONS] as const;

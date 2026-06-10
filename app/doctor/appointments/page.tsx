@@ -26,8 +26,19 @@ export default async function DoctorAppointmentsPage() {
               <div className="mt-1 text-slate-600">
                 Status: {appointment.status} | Payment: {appointment.payment_status}
               </div>
+              <div className="mt-1 text-slate-600">
+                {(() => {
+                  const patient = Array.isArray(appointment.patients)
+                    ? appointment.patients[0]
+                    : appointment.patients;
+                  return <>Patient: {patient?.name ?? "Unknown"}</>;
+                })()}
+              </div>
             </div>
           ))}
+          {!data?.appointments.length ? (
+            <div className="text-sm text-slate-600">No appointments yet.</div>
+          ) : null}
         </div>
       </div>
     </DashboardShell>

@@ -161,9 +161,7 @@ export async function uploadPaymentScreenshot(formData: FormData) {
 
   const payload = paymentUploadSchema.parse({
     appointmentId: formData.get("appointmentId"),
-    amount: formData.get("amount"),
-    fileName: String(formData.get("fileName") ?? ""),
-    contentType: String(formData.get("contentType") ?? "")
+    amount: formData.get("amount")
   });
 
   const file = formData.get("file");
@@ -187,9 +185,9 @@ export async function uploadPaymentScreenshot(formData: FormData) {
     throw new Error("Appointment not found for this patient.");
   }
 
-  const path = `${context.id}/${appointment.id}/${crypto.randomUUID()}-${payload.fileName}`;
+  const path = `${context.id}/${appointment.id}/${crypto.randomUUID()}-${file.name}`;
   const upload = await admin.storage.from(STORAGE_BUCKETS.paymentScreenshots).upload(path, await toBytes(file), {
-    contentType: payload.contentType || file.type || "application/octet-stream",
+    contentType: file.type || "application/octet-stream",
     upsert: false
   });
 
@@ -268,7 +266,7 @@ export async function verifyPayment(formData: FormData) {
 export async function createPrescription(formData: FormData) {
   const client = createSupabaseServerClient();
   const context = await getCurrentUserContext(client);
-  if (!context || (context.role !== "doctor" && context.role !== "admin" && context.role !== "super_admin")) {
+  if (!context || context.role !== "doctor") {
     throw new Error("Only doctors can create prescriptions.");
   }
 
@@ -305,7 +303,7 @@ export async function createPrescription(formData: FormData) {
 export async function appendMedicalNote(formData: FormData) {
   const client = createSupabaseServerClient();
   const context = await getCurrentUserContext(client);
-  if (!context || (context.role !== "doctor" && context.role !== "admin" && context.role !== "super_admin")) {
+  if (!context || context.role !== "doctor") {
     throw new Error("Only doctors can add medical notes.");
   }
 
@@ -316,13 +314,13 @@ export async function appendMedicalNote(formData: FormData) {
   });
 
   const doctor = await getDoctorIdForUser(context.id);
-  if (!doctor && context.role === "doctor") {
+  if (!doctor) {
     throw new Error("Doctor profile not found.");
   }
 
   const { error } = await client.from("medical_history").insert({
     patient_id: payload.patientId,
-    doctor_id: doctor?.id ?? null,
+    doctor_id: doctor.id,
     notes: payload.notes,
     attachments_url: payload.attachmentsUrl || null
   });
@@ -335,7 +333,7 @@ export async function appendMedicalNote(formData: FormData) {
 export async function upsertSchedule(formData: FormData) {
   const client = createSupabaseServerClient();
   const context = await getCurrentUserContext(client);
-  if (!context || (context.role !== "doctor" && context.role !== "admin" && context.role !== "super_admin")) {
+  if (!context || context.role !== "doctor") {
     throw new Error("Only doctors can manage schedules.");
   }
 
@@ -347,12 +345,12 @@ export async function upsertSchedule(formData: FormData) {
   });
 
   const doctor = await getDoctorIdForUser(context.id);
-  if (!doctor && context.role === "doctor") {
+  if (!doctor) {
     throw new Error("Doctor profile not found.");
   }
 
   const { error } = await client.from("doctor_schedules").insert({
-    doctor_id: doctor?.id ?? formData.get("doctorId"),
+    doctor_id: doctor.id,
     day_of_week: payload.dayOfWeek,
     start_time: payload.startTime,
     end_time: payload.endTime,

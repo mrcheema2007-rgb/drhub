@@ -15,7 +15,7 @@ export async function GET(
 
   const { data, error } = await client
     .from("medical_history")
-    .select("id,notes,attachments_url,created_at,doctor_id")
+    .select("id,notes,attachments_url,created_at,doctor_id,doctors(id,specialization)")
     .eq("patient_id", patientId)
     .order("created_at", { ascending: false });
 

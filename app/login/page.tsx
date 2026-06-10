@@ -4,6 +4,8 @@ import { SiteHeader } from "@/components/site-header";
 type PageProps = {
   searchParams: Promise<{
     error?: string;
+    registered?: string;
+    reset?: string;
   }>;
 };
 export default async function LoginPage({
@@ -11,6 +13,8 @@ export default async function LoginPage({
 }: PageProps) {
   const params = await searchParams;
   const error = params?.error;
+  const registered = params?.registered;
+  const reset = params?.reset;
 
   return (
     <>
@@ -23,6 +27,16 @@ export default async function LoginPage({
             <p className="mt-4 text-slate-600">
               Use your Supabase-authenticated account to access your role-specific dashboard.
             </p>
+            {registered ? (
+              <p className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                Account created. Log in to continue.
+              </p>
+            ) : null}
+            {reset ? (
+              <p className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                Password updated. You can log in with the new password.
+              </p>
+            ) : null}
             {error ? (
               <p className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
                 {error}
@@ -41,6 +55,11 @@ export default async function LoginPage({
                 Log in
               </button>
             </form>
+            <div className="mt-4 text-sm text-slate-600">
+              <Link href={"/forgot-password" as any} className="underline underline-offset-4">
+                Forgot your password?
+              </Link>
+            </div>
           </div>
           <div className="surface-muted p-8">
             <h2 className="hero-title text-4xl">Security first</h2>
@@ -49,6 +68,17 @@ export default async function LoginPage({
               <li>RLS keeps clinical data isolated by role.</li>
               <li>Service role keys stay server-only.</li>
             </ul>
+            <div className="mt-8 grid gap-3 text-sm">
+              <Link href="/patient/dashboard" className="surface p-4">
+                Patient workspace
+              </Link>
+              <Link href="/doctor/dashboard" className="surface p-4">
+                Doctor workspace
+              </Link>
+              <Link href="/assistant/dashboard" className="surface p-4">
+                Assistant workspace
+              </Link>
+            </div>
             <div className="mt-8">
               <Link href="/register" className="button-secondary">
                 Create a new account

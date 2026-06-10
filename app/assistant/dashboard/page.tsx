@@ -16,6 +16,24 @@ export default async function AssistantDashboardPage() {
         title="Payment verification station"
         description="Assistants can verify payments and update appointment status without accessing write paths for clinical content."
       />
+      <div className="surface p-6">
+        <h3 className="text-2xl font-semibold">Assigned clinic</h3>
+        {(() => {
+          const clinic = Array.isArray(data?.assistant?.clinics)
+            ? data?.assistant?.clinics[0]
+            : data?.assistant?.clinics;
+          const doctor = Array.isArray(data?.assistant?.doctors)
+            ? data?.assistant?.doctors[0]
+            : data?.assistant?.doctors;
+
+          return (
+            <div className="mt-3 text-sm leading-6 text-slate-700">
+              <div>{clinic?.name ?? "Clinic not set"}</div>
+              <div>{doctor?.specialization ?? "Doctor assignment not set"}</div>
+            </div>
+          );
+        })()}
+      </div>
       <div className="grid gap-5 md:grid-cols-2">
         {[
           { label: "Payments", value: data?.payments.length ?? 0 },
@@ -35,6 +53,9 @@ export default async function AssistantDashboardPage() {
               Amount: {payment.amount} | Verified: {String(payment.verified)}
             </div>
           ))}
+          {!data?.payments.length ? (
+            <div className="text-sm text-slate-600">No payments assigned yet.</div>
+          ) : null}
         </div>
       </div>
     </DashboardShell>

@@ -23,9 +23,19 @@ export default async function PatientHistoryPage() {
             <div key={entry.id} className="surface-muted p-4">
               <div className="flex items-center justify-between gap-4 text-sm">
                 <strong>{formatDate(entry.created_at)}</strong>
-                <span className="text-slate-500">Doctor record</span>
+                <span className="text-slate-500">
+                  {(() => {
+                    const doctor = Array.isArray(entry.doctors) ? entry.doctors[0] : entry.doctors;
+                    return doctor?.specialization ?? "Doctor record";
+                  })()}
+                </span>
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-700">{entry.notes}</p>
+              {entry.attachments_url ? (
+                <p className="mt-2 text-xs text-slate-500">
+                  Attachment: {entry.attachments_url}
+                </p>
+              ) : null}
             </div>
           ))}
         </div>
